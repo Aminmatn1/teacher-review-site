@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduReview – Student Study Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', sans-serif;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #334155;
+      --border: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --accent: #8b5cf6;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --border: #334155;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-section h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .dark-toggle {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+    }
+
+    .subject-section {
+      margin-bottom: 3rem;
+    }
+
+    .subject-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      border-left: 5px solid var(--primary);
+      padding-left: 0.5rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .review-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-summary {
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .review-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 3rem;
+      background: var(--surface-2);
+      border-radius: 2rem;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      max-width: 600px;
+      width: 90%;
+      border-radius: 1.5rem;
+      padding: 2rem;
+      position: relative;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    .admin-note {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+
+    .admin-note a {
+      color: var(--primary);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-section">
+      <h1>📚 EduReview Hub</h1>
+      <p>Review lessons, prepare for exams</p>
+    </div>
+    <div class="toolbar">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search lessons...">
+      </div>
+      <button class="dark-toggle" id="darkModeToggle">🌙 Dark mode</button>
+    </div>
+  </div>
+
+  <div id="contentArea">
+    <div class="loading">📖 Loading lessons...</div>
+  </div>
+
+  <div class="admin-note">
+    ✏️ <strong>Teacher:</strong> To add or edit lessons, edit the <code>lessons.json</code> file on GitHub. <a href="#" id="githubLink" target="_blank">Click here to edit</a> (you need to be logged into GitHub).
+  </div>
+</div>
+
+<div id="detailModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close">&times;</span>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody" style="margin-top: 1rem;"></div>
+  </div>
+</div>
+
+<script>
+  let allCards = [];
+  let currentFilter = "";
+
+  // Dark mode
+  const darkToggle = document.getElementById('darkModeToggle');
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark');
+    darkToggle.textContent = '☀️ Light mode';
+  }
+  darkToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    darkToggle.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';
+  });
+
+  // Modal
+  const modal = document.getElementById('detailModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const closeModal = document.querySelector('.modal-close');
+  function showModal(title, detailsHtml) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = detailsHtml;
+    modal.style.display = 'flex';
+  }
+  closeModal.onclick = () => modal.style.display = 'none';
+  window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function render() {
+    const container = document.getElementById('contentArea');
+    if (!allCards.length) {
+      container.innerHTML = `<div class="no-results">📭 No lessons yet. Teacher can add them by editing lessons.json on GitHub.</div>`;
+      return;
+    }
+
+    let filtered = allCards;
+    if (currentFilter.trim() !== "") {
+      const lowerFilter = currentFilter.toLowerCase();
+      filtered = allCards.filter(card => 
+        card.subject.toLowerCase().includes(lowerFilter) ||
+        card.title.toLowerCase().includes(lowerFilter) ||
+        card.summary.toLowerCase().includes(lowerFilter) ||
+        card.details.toLowerCase().includes(lowerFilter)
+      );
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="no-results">🔍 No lessons match "${currentFilter}"</div>`;
+      return;
+    }
+
+    const grouped = {};
+    filtered.forEach(card => {
+      if (!grouped[card.subject]) grouped[card.subject] = [];
+      grouped[card.subject].push(card);
+    });
+
+    let html = '';
+    for (let subject in grouped) {
+      html += `<div class="subject-section"><div class="subject-title">📖 ${subject}</div><div class="cards-grid">`;
+      grouped[subject].forEach(card => {
+        html += `
+          <div class="review-card">
+            <div class="card-title">📌 ${escapeHtml(card.title)}</div>
+            <div class="card-summary">${escapeHtml(card.summary)}</div>
+            <button class="review-btn" data-title="${escapeHtml(card.title)}" data-details="${escapeHtml(card.details)}">📖 Read full review</button>
+          </div>
+        `;
+      });
+      html += `</div></div>`;
+    }
+    container.innerHTML = html;
+
+    document.querySelectorAll('.review-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const title = btn.getAttribute('data-title');
+        const details = btn.getAttribute('data-details');
+        showModal(title, `<p style="white-space: pre-wrap;">${details}</p>`);
+      });
+    });
+  }
+
+  async function fetchLessons() {
+    try {
+      const response = await fetch('lessons.json');
+      if (!response.ok) throw new Error('Could not load lessons.json');
+      const data = await response.json();
+      allCards = data.lessons || [];
+      render();
+      // Set the GitHub edit link dynamically
+      const githubLink = document.getElementById('githubLink');
+      const repoPath = window.location.pathname.split('/').slice(0, -1).join('/');
+      githubLink.href = `https://github.com${window.location.pathname.replace(/\/$/,'')}/edit/main/lessons.json`;
+    } catch (err) {
+      document.getElementById('contentArea').innerHTML = `<div class="no-results">⚠️ Error loading lessons. Make sure lessons.json exists in the same folder.</div>`;
+    }
+  }
+
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', (e) => {
+    currentFilter = e.target.value;
+    render();
+  });
+
+  fetchLessons();
+</script>
+</body>
+</html>
